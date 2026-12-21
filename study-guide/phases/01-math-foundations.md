@@ -1,0 +1,142 @@
+# Phase 1 · Math foundations
+
+> Just enough math to read any ML paper: vectors, gradients, probability, and information.
+
+[← Phase 0](00-setup-and-tooling.md) · [Study guide](../README.md) · [Next: Phase 2 →](02-ml-fundamentals.md) · [Official phase page](../../phases/01-math-foundations/)
+
+**Needs:** Phase 0. **Unlocks:** everything, but most directly Phases 2, 3 and 9.
+
+<!-- fast-track: 01 02 04 05 06 07 08 09 12 14 -->
+
+## The big idea
+
+Machine learning uses four kinds of math, and each answers one question:
+
+- **Linear algebra:** how do we store and transform data? (as vectors and matrices)
+- **Calculus:** which way should we nudge the model to make it better? (the gradient)
+- **Probability and statistics:** how sure are we? (distributions, Bayes)
+- **Information theory:** how surprised is the model? (entropy and cross-entropy, the loss behind almost every LLM)
+
+You don't need to prove theorems. You need to see what each piece does to
+numbers, and you will write each one in code.
+
+## Picture it
+
+Where every branch of math shows up in a single training step:
+
+```mermaid
+flowchart LR
+    X["Input as a vector<br/>linear algebra"] --> M["Multiply by weight matrix<br/>linear algebra"]
+    M --> P["Turn scores into probabilities<br/>softmax, probability"]
+    P --> Lo["Measure surprise<br/>cross-entropy, information theory"]
+    Lo --> G["Find the slope of the loss<br/>gradient, calculus"]
+    G --> U["Step downhill<br/>optimization"]
+    U -.->|"repeat"| M
+```
+
+Gradient descent as a picture: you are on a hill in fog and can only feel the slope under your feet.
+
+```mermaid
+flowchart TD
+    A["Start at random weights"] --> B["Compute loss"]
+    B --> C["Compute gradient:<br/>which direction is uphill?"]
+    C --> D["Step the other way<br/>w = w - learning_rate × gradient"]
+    D --> E{"Loss stopped<br/>going down?"}
+    E -- "no" --> B
+    E -- "yes" --> F["Done: a minimum"]
+```
+
+## Lesson map
+
+```mermaid
+flowchart TB
+    subgraph LA["Linear algebra"]
+        direction LR
+        L01["01 Intuition"] --> L02["02 Vectors and matrices"] --> L03["03 Transformations"] --> L12["12 Tensors"]
+        L14["14 Norms and distances"]
+        L11["11 SVD"] --> L10["10 Dim. reduction"]
+        L17["17 Linear systems"]
+    end
+    subgraph CA["Calculus and optimization"]
+        direction LR
+        L04["04 Derivatives"] --> L05["05 Chain rule, autodiff"] --> L08["08 Optimization"] --> L18["18 Convex optimization"]
+    end
+    subgraph PR["Probability and information"]
+        direction LR
+        L06["06 Distributions"] --> L07["07 Bayes"] --> L15["15 Statistics"]
+        L06 --> L09["09 Information theory"]
+        L06 --> L16["16 Sampling"] --> L22["22 Stochastic processes"]
+    end
+    subgraph EX["Extras, use when needed"]
+        direction LR
+        L13["13 Numerical stability"]
+        L19["19 Complex numbers"] --> L20["20 Fourier transform"]
+        L21["21 Graph theory"]
+    end
+    LA --> CA --> PR --> EX
+```
+
+L05 (chain rule) is the single most important lesson for Phase 3. L09
+(information theory) is the one you will meet again in every LLM lesson.
+
+## Key words
+
+| Term | In one line |
+|---|---|
+| [Tensor](../../glossary/terms.md#tensor) | A box of numbers with any number of dimensions: a vector is 1D, a matrix 2D, an image batch 4D |
+| [Matrix transformation](../../glossary/terms.md#matrix-transformation) | Multiplying by a matrix stretches, rotates or squashes space |
+| [Eigenvalue](../../glossary/terms.md#eigenvalue) | How much a matrix stretches along a direction it doesn't rotate |
+| [SVD](../../glossary/terms.md#singular-value-decomposition-svd) | Breaks any matrix into rotate, stretch, rotate; the basis of compression and PCA |
+| [Gradient](../../glossary/terms.md#gradient) | A vector of slopes that points uphill on the loss |
+| [Gradient descent](../../glossary/terms.md#gradient-descent) | Repeatedly step against the gradient to lower the loss |
+| [Bayes' theorem](../../glossary/terms.md#bayes-theorem) | How to update a belief when new evidence arrives |
+| [Information theory](../../glossary/terms.md#information-theory) | Measures surprise; entropy, cross-entropy and KL divergence come from here |
+| [Cross-entropy](../../glossary/terms.md#cross-entropy) | How surprised the model is by the right answer; lower is better |
+| [Cosine similarity](../../glossary/terms.md#cosine-similarity) | How closely two vectors point the same way, from -1 to 1 |
+
+## You know this phase when you can
+
+- [ ] Multiply a 2×3 matrix by a 3×1 vector by hand and say what shape comes out.
+- [ ] Explain the chain rule with a two-step function, and why it lets us train deep networks.
+- [ ] Say why we use log-probabilities and how softmax can overflow (L13).
+- [ ] Compute the cross-entropy of a prediction of 0.9 for the right class.
+- [ ] Use Bayes' theorem on a medical test example.
+
+## Lessons
+
+<!-- LESSONS:START (generated by study-guide/scripts/build.py, do not edit) -->
+
+22 lessons, ~32 h in total. ★ marks the fast track: 10 lessons, ~12 h.
+
+| | # | Lesson | Type | Time | Open |
+|---|---|---|---|---|---|
+| ★ | 01 | [Linear Algebra Intuition](../../phases/01-math-foundations/01-linear-algebra-intuition/) | Learn | 60 minutes | [read](../../phases/01-math-foundations/01-linear-algebra-intuition/docs/en.md) · [code](../../phases/01-math-foundations/01-linear-algebra-intuition/code/) · [quiz](../../phases/01-math-foundations/01-linear-algebra-intuition/quiz.json) |
+| ★ | 02 | [Vectors, Matrices & Operations](../../phases/01-math-foundations/02-vectors-matrices-operations/) | Build | 60 minutes | [read](../../phases/01-math-foundations/02-vectors-matrices-operations/docs/en.md) · [code](../../phases/01-math-foundations/02-vectors-matrices-operations/code/) · [quiz](../../phases/01-math-foundations/02-vectors-matrices-operations/quiz.json) |
+|  | 03 | [Matrix Transformations](../../phases/01-math-foundations/03-matrix-transformations/) | Build | 75 minutes | [read](../../phases/01-math-foundations/03-matrix-transformations/docs/en.md) · [code](../../phases/01-math-foundations/03-matrix-transformations/code/) · [quiz](../../phases/01-math-foundations/03-matrix-transformations/quiz.json) |
+| ★ | 04 | [Calculus for Machine Learning](../../phases/01-math-foundations/04-calculus-for-ml/) | Learn | 60 minutes | [read](../../phases/01-math-foundations/04-calculus-for-ml/docs/en.md) · [code](../../phases/01-math-foundations/04-calculus-for-ml/code/) · [quiz](../../phases/01-math-foundations/04-calculus-for-ml/quiz.json) |
+| ★ | 05 | [Chain Rule & Automatic Differentiation](../../phases/01-math-foundations/05-chain-rule-and-autodiff/) | Build | 90 minutes | [read](../../phases/01-math-foundations/05-chain-rule-and-autodiff/docs/en.md) · [code](../../phases/01-math-foundations/05-chain-rule-and-autodiff/code/) · [quiz](../../phases/01-math-foundations/05-chain-rule-and-autodiff/quiz.json) |
+| ★ | 06 | [Probability and Distributions](../../phases/01-math-foundations/06-probability-and-distributions/) | Learn | 75 minutes | [read](../../phases/01-math-foundations/06-probability-and-distributions/docs/en.md) · [code](../../phases/01-math-foundations/06-probability-and-distributions/code/) · [quiz](../../phases/01-math-foundations/06-probability-and-distributions/quiz.json) |
+| ★ | 07 | [Bayes' Theorem](../../phases/01-math-foundations/07-bayes-theorem/) | Build | 75 minutes | [read](../../phases/01-math-foundations/07-bayes-theorem/docs/en.md) · [code](../../phases/01-math-foundations/07-bayes-theorem/code/) · [quiz](../../phases/01-math-foundations/07-bayes-theorem/quiz.json) |
+| ★ | 08 | [Optimization](../../phases/01-math-foundations/08-optimization/) | Build | 75 minutes | [read](../../phases/01-math-foundations/08-optimization/docs/en.md) · [code](../../phases/01-math-foundations/08-optimization/code/) · [quiz](../../phases/01-math-foundations/08-optimization/quiz.json) |
+| ★ | 09 | [Information Theory](../../phases/01-math-foundations/09-information-theory/) | Learn | 60 minutes | [read](../../phases/01-math-foundations/09-information-theory/docs/en.md) · [code](../../phases/01-math-foundations/09-information-theory/code/) · [quiz](../../phases/01-math-foundations/09-information-theory/quiz.json) |
+|  | 10 | [Dimensionality Reduction](../../phases/01-math-foundations/10-dimensionality-reduction/) | Build | 90 minutes | [read](../../phases/01-math-foundations/10-dimensionality-reduction/docs/en.md) · [code](../../phases/01-math-foundations/10-dimensionality-reduction/code/) · [quiz](../../phases/01-math-foundations/10-dimensionality-reduction/quiz.json) |
+|  | 11 | [Singular Value Decomposition](../../phases/01-math-foundations/11-singular-value-decomposition/) | Build | 120 minutes | [read](../../phases/01-math-foundations/11-singular-value-decomposition/docs/en.md) · [code](../../phases/01-math-foundations/11-singular-value-decomposition/code/) · [quiz](../../phases/01-math-foundations/11-singular-value-decomposition/quiz.json) |
+| ★ | 12 | [Tensor Operations](../../phases/01-math-foundations/12-tensor-operations/) | Build | 90 minutes | [read](../../phases/01-math-foundations/12-tensor-operations/docs/en.md) · [code](../../phases/01-math-foundations/12-tensor-operations/code/) · [quiz](../../phases/01-math-foundations/12-tensor-operations/quiz.json) |
+|  | 13 | [Numerical Stability](../../phases/01-math-foundations/13-numerical-stability/) | Build | 120 minutes | [read](../../phases/01-math-foundations/13-numerical-stability/docs/en.md) · [code](../../phases/01-math-foundations/13-numerical-stability/code/) · [quiz](../../phases/01-math-foundations/13-numerical-stability/quiz.json) |
+| ★ | 14 | [Norms and Distances](../../phases/01-math-foundations/14-norms-and-distances/) | Build | 90 minutes | [read](../../phases/01-math-foundations/14-norms-and-distances/docs/en.md) · [code](../../phases/01-math-foundations/14-norms-and-distances/code/) · [quiz](../../phases/01-math-foundations/14-norms-and-distances/quiz.json) |
+|  | 15 | [Statistics for Machine Learning](../../phases/01-math-foundations/15-statistics-for-ml/) | Build | 120 minutes | [read](../../phases/01-math-foundations/15-statistics-for-ml/docs/en.md) · [code](../../phases/01-math-foundations/15-statistics-for-ml/code/) · [quiz](../../phases/01-math-foundations/15-statistics-for-ml/quiz.json) |
+|  | 16 | [Sampling Methods](../../phases/01-math-foundations/16-sampling-methods/) | Build | 120 minutes | [read](../../phases/01-math-foundations/16-sampling-methods/docs/en.md) · [code](../../phases/01-math-foundations/16-sampling-methods/code/) · [quiz](../../phases/01-math-foundations/16-sampling-methods/quiz.json) |
+|  | 17 | [Linear Systems](../../phases/01-math-foundations/17-linear-systems/) | Build | 120 minutes | [read](../../phases/01-math-foundations/17-linear-systems/docs/en.md) · [code](../../phases/01-math-foundations/17-linear-systems/code/) · [quiz](../../phases/01-math-foundations/17-linear-systems/quiz.json) |
+|  | 18 | [Convex Optimization](../../phases/01-math-foundations/18-convex-optimization/) | Build | 90 minutes | [read](../../phases/01-math-foundations/18-convex-optimization/docs/en.md) · [code](../../phases/01-math-foundations/18-convex-optimization/code/) · [quiz](../../phases/01-math-foundations/18-convex-optimization/quiz.json) |
+|  | 19 | [Complex Numbers for AI](../../phases/01-math-foundations/19-complex-numbers/) | Learn | 60 minutes | [read](../../phases/01-math-foundations/19-complex-numbers/docs/en.md) · [code](../../phases/01-math-foundations/19-complex-numbers/code/) · [quiz](../../phases/01-math-foundations/19-complex-numbers/quiz.json) |
+|  | 20 | [The Fourier Transform](../../phases/01-math-foundations/20-fourier-transform/) | Build | 90 minutes | [read](../../phases/01-math-foundations/20-fourier-transform/docs/en.md) · [code](../../phases/01-math-foundations/20-fourier-transform/code/) · [quiz](../../phases/01-math-foundations/20-fourier-transform/quiz.json) |
+|  | 21 | [Graph Theory for Machine Learning](../../phases/01-math-foundations/21-graph-theory/) | Build | 90 minutes | [read](../../phases/01-math-foundations/21-graph-theory/docs/en.md) · [code](../../phases/01-math-foundations/21-graph-theory/code/) · [quiz](../../phases/01-math-foundations/21-graph-theory/quiz.json) |
+|  | 22 | [Stochastic Processes](../../phases/01-math-foundations/22-stochastic-processes/) | Learn | 75 minutes | [read](../../phases/01-math-foundations/22-stochastic-processes/docs/en.md) · [code](../../phases/01-math-foundations/22-stochastic-processes/code/) · [quiz](../../phases/01-math-foundations/22-stochastic-processes/quiz.json) |
+
+<!-- LESSONS:END -->
+
+**Related cheatsheets:** [Math for ML](../../cheatsheets/math-for-ml.md) ·
+[Linear algebra](../../cheatsheets/linear-algebra.md) ·
+[Calculus and optimization](../../cheatsheets/calculus-optimization.md) ·
+[Probability and statistics](../../cheatsheets/probability-statistics.md) ·
+[Information and numerics](../../cheatsheets/information-numerics.md)

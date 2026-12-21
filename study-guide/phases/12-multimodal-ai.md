@@ -1,0 +1,147 @@
+# Phase 12 · Multimodal AI
+
+> How one model reads images, video, audio and text together, and how it can generate them too.
+
+[← Phase 11](11-llm-engineering.md) · [Study guide](../README.md) · [Next: Phase 13 →](13-tools-and-protocols.md) · [Official phase page](../../phases/12-multimodal-ai/)
+
+**Needs:** Phase 7 (transformers) and Phase 4 (vision). **Unlocks:** multimodal agents and computer use in Phases 14 and 15.
+
+<!-- fast-track: 01 02 03 05 06 07 11 13 22 23 24 25 -->
+
+## The big idea
+
+Turn every kind of input into tokens and an LLM can reason over all of them.
+An image becomes patch tokens through a vision encoder, then a small
+projector maps those into the LLM's word space. That simple recipe (vision
+encoder, projector, LLM) powers most vision-language models. Going further,
+"unified" models also *generate* images by predicting image tokens or by
+mixing in diffusion.
+
+## Picture it
+
+The standard vision-language model recipe (LLaVA style, L05):
+
+```mermaid
+flowchart LR
+    I["Image"] --> VE["Vision encoder<br/>ViT or CLIP, L01, L02"] --> PT["Patch features"]
+    PT --> PR["Projector<br/>small MLP or Q-Former L03"] --> VT["Visual tokens<br/>in the LLM's space"]
+    T["Text prompt"] --> TT["Text tokens"]
+    VT & TT --> LLM["LLM"] --> A["Answer"]
+```
+
+Three ways to fuse modalities:
+
+```mermaid
+flowchart TB
+    subgraph Late["Late fusion: separate encoders, join at the end"]
+        a1["image enc"] --> j1["combine"]
+        a2["text enc"] --> j1
+    end
+    subgraph Cross["Cross-attention: text layers peek at image features (Flamingo L04)"]
+        b1["image features"] -. "gated cross-attn" .-> b2["LLM layers"]
+    end
+    subgraph Early["Early fusion: everything is one token stream (Chameleon L11)"]
+        c1["image tokens + text tokens"] --> c2["one transformer"]
+    end
+```
+
+Vision-native document RAG (ColPali, L23): search page images directly
+instead of extracting text first.
+
+```mermaid
+flowchart LR
+    Pg["PDF pages as images"] --> Enc["VLM encoder<br/>one vector per patch"] --> Idx[("Index")]
+    Q["Question"] --> QE["Query token vectors"] --> MS["Late interaction<br/>match each query token to best patch"]
+    Idx --> MS --> Top["Best pages"] --> VLM["VLM answers from the page images"]
+```
+
+## Lesson map
+
+```mermaid
+flowchart TB
+    subgraph A["Understanding images"]
+        direction LR
+        L01["01 Patch tokens"] --> L02["02 CLIP"] --> L03["03 BLIP-2 Q-Former"] --> L04["04 Flamingo"] --> L05["05 LLaVA"]
+        L05 --> L06["06 Any resolution"] --> L07["07 VLM recipes"] --> L10["10 InternVL3"]
+    end
+    subgraph B["Video and audio"]
+        direction LR
+        L08["08 Multi-image, video"] --> L09["09 Qwen-VL dynamic FPS"] --> L17["17 Temporal grounding"] --> L18["18 Long video"]
+        L19["19 Audio-language"] --> L20["20 Omni models"]
+    end
+    subgraph C["Understand and generate"]
+        direction LR
+        L11["11 Chameleon early fusion"] --> L12["12 Emu3"] --> L13["13 Transfusion"] --> L14["14 Show-o"] --> L15["15 Janus-Pro"] --> L16["16 Any-to-any"]
+    end
+    subgraph D["Use it"]
+        direction LR
+        L22["22 Documents, diagrams"] --> L23["23 ColPali"] --> L24["24 Multimodal RAG"] --> L25["25 Computer-use agents"]
+        L21["21 Robot VLAs"]
+    end
+    A --> B --> C --> D
+```
+
+## Key words
+
+| Term | In one line |
+|---|---|
+| [Modality](../../glossary/terms.md#modality) | A kind of data: text, image, audio, video |
+| [Multimodal model](../../glossary/terms.md#multimodal-model) | One model that takes in (or puts out) more than one modality |
+| [Vision-language model](../../glossary/terms.md#vision-language-model-vlm) | An LLM that can look at images |
+| [Image token](../../glossary/terms.md#image-token) | A vector (or code) standing for one patch of an image in the token stream |
+| [Patch embedding](../../glossary/terms.md#patch-embedding) | The layer that turns an image patch into a vector |
+| [Modality alignment](../../glossary/terms.md#modality-alignment) | Training so image vectors and word vectors mean the same things |
+| [Shared embedding space](../../glossary/terms.md#shared-embedding-space) | One vector space where text and images can be compared |
+| [Early fusion](../../glossary/terms.md#early-fusion) | Mix modalities from the first layer |
+| [Late fusion](../../glossary/terms.md#late-fusion) | Process each modality separately and combine at the end |
+| [Visual grounding](../../glossary/terms.md#visual-grounding) | Pointing to where in the image the answer comes from |
+
+## You know this phase when you can
+
+- [ ] Draw the encoder, projector, LLM recipe and say which parts are frozen in stage 1.
+- [ ] Explain why high-resolution images blow up the token count, and one fix.
+- [ ] Compare late fusion, cross-attention and early fusion in one line each.
+- [ ] Say when ColPali beats OCR-then-RAG.
+- [ ] Describe how a computer-use agent turns a screenshot into a click.
+
+## Lessons
+
+<!-- LESSONS:START (generated by study-guide/scripts/build.py, do not edit) -->
+
+25 lessons, ~67 h in total. ★ marks the fast track: 12 lessons, ~35 h.
+
+| | # | Lesson | Type | Time | Open |
+|---|---|---|---|---|---|
+| ★ | 01 | [Vision Transformers and the Patch-Token Primitive](../../phases/12-multimodal-ai/01-vision-transformer-patch-tokens/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md) · [code](../../phases/12-multimodal-ai/01-vision-transformer-patch-tokens/code/) |
+| ★ | 02 | [CLIP and Contrastive Vision-Language Pretraining](../../phases/12-multimodal-ai/02-clip-contrastive-pretraining/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/02-clip-contrastive-pretraining/docs/en.md) · [code](../../phases/12-multimodal-ai/02-clip-contrastive-pretraining/code/) |
+| ★ | 03 | [From CLIP to BLIP-2 — Q-Former as Modality Bridge](../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/03-blip2-qformer-bridge/docs/en.md) · [code](../../phases/12-multimodal-ai/03-blip2-qformer-bridge/code/) |
+|  | 04 | [Flamingo and Gated Cross-Attention for Few-Shot VLMs](../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/docs/en.md) · [code](../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/code/) |
+| ★ | 05 | [LLaVA and Visual Instruction Tuning](../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/docs/en.md) · [code](../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/code/) |
+| ★ | 06 | [Any-Resolution Vision: Patch-n'-Pack and NaFlex](../../phases/12-multimodal-ai/06-any-resolution-patch-n-pack/) | Build | 120 minutes | [read](../../phases/12-multimodal-ai/06-any-resolution-patch-n-pack/docs/en.md) · [code](../../phases/12-multimodal-ai/06-any-resolution-patch-n-pack/code/) |
+| ★ | 07 | [Open-Weight VLM Recipes: What Actually Matters](../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) | Learn + lab | 180 minutes | [read](../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/docs/en.md) · [code](../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/code/) |
+|  | 08 | [LLaVA-OneVision: Single-Image, Multi-Image, Video in One Model](../../phases/12-multimodal-ai/08-llava-onevision-single-multi-video/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/08-llava-onevision-single-multi-video/docs/en.md) · [code](../../phases/12-multimodal-ai/08-llava-onevision-single-multi-video/code/) |
+|  | 09 | [Qwen-VL Family and Dynamic-FPS Video](../../phases/12-multimodal-ai/09-qwen-vl-family-dynamic-fps/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/09-qwen-vl-family-dynamic-fps/docs/en.md) · [code](../../phases/12-multimodal-ai/09-qwen-vl-family-dynamic-fps/code/) |
+|  | 10 | [InternVL3: Native Multimodal Pretraining](../../phases/12-multimodal-ai/10-internvl3-native-multimodal/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/10-internvl3-native-multimodal/docs/en.md) · [code](../../phases/12-multimodal-ai/10-internvl3-native-multimodal/code/) |
+| ★ | 11 | [Chameleon and Early-Fusion Token-Only Multimodal Models](../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/docs/en.md) · [code](../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/code/) |
+|  | 12 | [Emu3: Next-Token Prediction for Image and Video Generation](../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/docs/en.md) · [code](../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/code/) |
+| ★ | 13 | [Transfusion: Autoregressive Text + Diffusion Image in One Transformer](../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/docs/en.md) · [code](../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/code/) |
+|  | 14 | [Show-o and Discrete-Diffusion Unified Models](../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/docs/en.md) · [code](../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/code/) |
+|  | 15 | [Janus-Pro: Decoupled Encoders for Unified Multimodal Models](../../phases/12-multimodal-ai/15-janus-pro-decoupled-encoders/) | Build | 120 minutes | [read](../../phases/12-multimodal-ai/15-janus-pro-decoupled-encoders/docs/en.md) · [code](../../phases/12-multimodal-ai/15-janus-pro-decoupled-encoders/code/) |
+|  | 16 | [MIO and Any-to-Any Streaming Multimodal Models](../../phases/12-multimodal-ai/16-mio-any-to-any-streaming/) | Learn | 120 minutes | [read](../../phases/12-multimodal-ai/16-mio-any-to-any-streaming/docs/en.md) · [code](../../phases/12-multimodal-ai/16-mio-any-to-any-streaming/code/) |
+|  | 17 | [Video-Language Models: Temporal Tokens and Grounding](../../phases/12-multimodal-ai/17-video-language-temporal-grounding/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md) · [code](../../phases/12-multimodal-ai/17-video-language-temporal-grounding/code/) |
+|  | 18 | [Long-Video Understanding at Million-Token Context](../../phases/12-multimodal-ai/18-long-video-million-token/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/18-long-video-million-token/docs/en.md) · [code](../../phases/12-multimodal-ai/18-long-video-million-token/code/) |
+|  | 19 | [Audio-Language Models: the Whisper to Audio Flamingo 3 Arc](../../phases/12-multimodal-ai/19-audio-language-whisper-to-af3/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/19-audio-language-whisper-to-af3/docs/en.md) · [code](../../phases/12-multimodal-ai/19-audio-language-whisper-to-af3/code/) |
+|  | 20 | [Omni Models: Qwen2.5-Omni and the Thinker-Talker Split](../../phases/12-multimodal-ai/20-omni-models-thinker-talker/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/20-omni-models-thinker-talker/docs/en.md) · [code](../../phases/12-multimodal-ai/20-omni-models-thinker-talker/code/) |
+|  | 21 | [Embodied VLAs: RT-2, OpenVLA, π0, GR00T](../../phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/) | Learn | 180 minutes | [read](../../phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md) · [code](../../phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/code/) |
+| ★ | 22 | [Document and Diagram Understanding](../../phases/12-multimodal-ai/22-document-diagram-understanding/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md) · [code](../../phases/12-multimodal-ai/22-document-diagram-understanding/code/) |
+| ★ | 23 | [ColPali and Vision-Native Document RAG](../../phases/12-multimodal-ai/23-colpali-vision-native-rag/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md) · [code](../../phases/12-multimodal-ai/23-colpali-vision-native-rag/code/) |
+| ★ | 24 | [Multimodal RAG and Cross-Modal Retrieval](../../phases/12-multimodal-ai/24-multimodal-rag-cross-modal/) | Build | 180 minutes | [read](../../phases/12-multimodal-ai/24-multimodal-rag-cross-modal/docs/en.md) · [code](../../phases/12-multimodal-ai/24-multimodal-rag-cross-modal/code/) |
+| ★ | 25 | [Multimodal Agents and Computer-Use (Capstone)](../../phases/12-multimodal-ai/25-multimodal-agents-computer-use/) | Capstone | 240 minutes | [read](../../phases/12-multimodal-ai/25-multimodal-agents-computer-use/docs/en.md) · [code](../../phases/12-multimodal-ai/25-multimodal-agents-computer-use/code/) |
+
+<!-- LESSONS:END -->
+
+**Related cheatsheets:** [VLM architectures](../../cheatsheets/vlm-architectures.md) ·
+[VLM model families](../../cheatsheets/vlm-model-families.md) ·
+[Unified multimodal](../../cheatsheets/unified-multimodal.md) ·
+[Video-language](../../cheatsheets/video-language.md) ·
+[Multimodal RAG](../../cheatsheets/multimodal-rag.md)
